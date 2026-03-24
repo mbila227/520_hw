@@ -7,7 +7,6 @@ import cs520.model.FileExplorerModel;
 import cs520.model.FileModel;
 import cs520.view.FileExplorerGUI;
 
-
 public class FileExplorerController 
 {
 	private FileExplorerModel model;
@@ -16,6 +15,9 @@ public class FileExplorerController
 	public FileExplorerController() {
 		this.model = new FileExplorerModel();
 		this.view = new FileExplorerGUI();
+
+		
+		this.model.addPropertyChangeListener(this.view);
 		
 		view.getAboutMenuItem().addActionListener(e -> {
 			view.showAboutDialog(model);
@@ -57,11 +59,11 @@ public class FileExplorerController
 			this.goDownloadsFolder();
 		});
 		
-        // Add a MouseListener for double-click events in the file listing
+        
         view.getFileExplorerFileListing().getFileListingView().addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2) { // Double-click detected
+                if (e.getClickCount() == 2) {
                     int index = view.getFileExplorerFileListing().getFileListingView().locationToIndex(e.getPoint());
                     if (index >= 0) {
                         FileModel selectedFileModel = view.getFileExplorerFileListing().getFileListingModel().getElementAt(index);
@@ -76,7 +78,6 @@ public class FileExplorerController
 
 	public void go(FileModel currentOpenFolder) {
 		this.model.go(currentOpenFolder);
-		this.view.update(this.model);
 	}
 	
 	public void openFolder() {
@@ -88,13 +89,12 @@ public class FileExplorerController
 	}
 	
 	public void refresh() {
-		// The model will load the folder on demand.
+		
 		this.view.update(this.model);
 	}
 	
 	public void closeFolder() {
 		this.model.go(null);
-		this.view.update(this.model);
 	}
 	
 	public void toggleShowHiddenResources() {

@@ -1,6 +1,8 @@
 package cs520.view;
 
 import java.awt.BorderLayout;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
@@ -11,8 +13,7 @@ import javax.swing.JOptionPane;
 
 import cs520.model.FileExplorerModel;
 
-
-public class FileExplorerGUI extends JFrame 
+public class FileExplorerGUI extends JFrame implements PropertyChangeListener
 {
 	public static final String APP_TITLE = "File Explorer";
 	public static final String ABOUT_TITLE = "About";
@@ -72,10 +73,10 @@ public class FileExplorerGUI extends JFrame
 		
 		BorderLayout jFrameLayoutManager = new BorderLayout();
 		setLayout(jFrameLayoutManager);
-		// Create the top panel
+		//added top paNel
 		this.topPanel = new FileExplorerHeaderView(null);
 		add(this.topPanel.getFilePanel(), BorderLayout.NORTH);
-		// Create the center panel
+		
 		this.centerPanel = new FileExplorerListView(this);
 		add(this.centerPanel.getFileListingPanel());
 		
@@ -152,7 +153,7 @@ public class FileExplorerGUI extends JFrame
 	}
 	
 	public void update(FileExplorerModel model) {
-		// Update the "Go Enclosing Folder" menu item
+	
 		if ((model != null) && (this.goEnclosingFolderMenuItem != null)) {
 			boolean enabled;
 			if ((model.getCurrentOpenFolder() == null) || (model.getCurrentOpenFolder().getParent() == null)) {
@@ -163,9 +164,17 @@ public class FileExplorerGUI extends JFrame
 			}
 			this.goEnclosingFolderMenuItem.setEnabled(enabled);
 		}
-		// Update the top panel
+	
 		this.topPanel.update(model);
-		// Update the center panel
+		
 		this.centerPanel.update(model);
+	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		if ("currentOpenFolder".equals(evt.getPropertyName())) {
+			FileExplorerModel model = (FileExplorerModel) evt.getSource();
+			update(model);
+		}
 	}
 }
